@@ -1,45 +1,31 @@
 [简体中文](README.md) | [English](README-EN.md) | **繁體中文**
 
 > [!IMPORTANT]
-> 本儲存庫是 [PCL Community Edition (PCL CE)](https://github.com/PCL-Community/PCL-CE) 的 **Fork 修改版**，已移除中國大陸地區限制，**中國地區可用**。
-> 本儲存庫會自動同步上游變更（但不同步與地區限制相關的變更），且僅在 GitHub 發布。
+> 本儲存庫是 [PCL Community Edition (PCL CE)](https://github.com/PCL-Community/PCL-CE) 的 Fork 修改版，已移除中國大陸地區限制。
+> 版本隨上游更新，僅在本儲存庫 GitHub Releases 發布，不提供 Mirror 醬等其他下載渠道。
 
 <div align="center">
 
 <img src="PCL.Launcher/Assets/Images/icon.svg" alt="Logo" width="80" height="80">
 
-# PCL Community Edition（Fork · 中國地區可用）
+# PCL CE CN
 
-[![Stars](https://img.shields.io/github/stars/PCL-Community/PCL-CE?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+PHBhdGggZD0iTTggLjI1YS43NS43NSAwIDAgMSAuNjczLjQxOGwxLjg4MiAzLjgxNSA0LjIxLjYxMmEuNzUuNzUgMCAwIDEgLjQxNiAxLjI3OWwtMy4wNDYgMi45Ny43MTkgNC4xOTJhLjc1MS43NTEgMCAwIDEtMS4wODguNzkxTDggMTIuMzQ3bC0zLjc2NiAxLjk4YS43NS43NSAwIDAgMS0xLjA4OC0uNzlsLjcyLTQuMTk0TC44MTggNi4zNzRhLjc1Ljc1IDAgMCAxIC40MTYtMS4yOGw0LjIxLS42MTFMNy4zMjcuNjY4QS43NS43NSAwIDAgMSA4IC4yNVoiIGZpbGw9IiNlYWM1NGYiLz48L3N2Zz4=&logoSize=auto&label=stars&labelColor=444444&color=eac54f)](https://github.com/PCL-Community/PCL-CE/)
 ![GitHub Release](https://img.shields.io/github/v/release/RQ-Feng/PCL-CE?label=release&logo=github&style=for-the-badge)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/RQ-Feng/PCL-CE/build-test.yml?style=for-the-badge)
 
-[![Issues](https://img.shields.io/github/issues/PCL-Community/PCL-CE?style=for-the-badge&label=issues&labelColor=444444&color=1F883D&logo=github)](https://github.com/PCL-Community/PCL-CE/issues)
-[![Pull requests](https://img.shields.io/github/issues-pr/PCL-Community/PCL-CE?style=for-the-badge&label=pull%20requests&labelColor=444444&color=1F883D&logo=github)](https://github.com/PCL-Community/PCL-CE/pulls)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/PCL-Community/PCL-CE/total?style=for-the-badge)
-[![嗶哩嗶哩](https://img.shields.io/badge/貼文-bilibili-00A4DB?style=for-the-badge&labelColor=444444&logo=bilibili)](https://space.bilibili.com/3546847192811755/dynamic) <br />
-
-<a href="https://trendshift.io/repositories/21800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-21800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/21800/daily?language=C%23" alt="PCL-Community%2FPCL-CE | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/21800" target="_blank"><img src="https://trendshift.io/api/badge/repositories/21800" alt="PCL-Community%2FPCL-CE | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-[Fork 版下載（中國地區可用）](https://github.com/RQ-Feng/PCL-CE/releases/latest) |
+[下載](https://github.com/RQ-Feng/PCL-CE/releases/latest) |
 [上游 PCL CE](https://github.com/PCL-Community/PCL-CE) |
-[上游儲存庫](https://github.com/Meloong-Git/PCL)
-
-[提交問題](https://github.com/PCL-Community/PCL-CE/issues/new/choose) |
-[貢獻指南](https://github.com/PCL-Community/PCL-CE/wiki/开发指南)
+[上游 PCL 主線](https://github.com/Meloong-Git/PCL)
 
 </div>
 
-PCL CE 是基於 PCL 開放原始碼二次開發的社群版本，包括了主線暫未製作的功能和改進！
+本儲存庫是 PCL CE 的非官方 Fork，主要改動是移除中國大陸地區的下載與安裝限制，其餘功能跟隨上游更新。
 
-社群版的版本號與主線並非嚴格對應關係，也請不要向官方儲存庫回饋社群版問題。
+- 自動同步上游 `dev`，但不會同步與地區限制相關的變更
+- 版本號與上游保持對應
+- 發布僅在本儲存庫的 GitHub Releases 進行
 
-歡迎大家來用用看！
-
-**開發群:** [599620549](https://qm.qq.com/q/PNQA4Md8wc) | **使用者 1 群:** [1028074835](https://qm.qq.com/q/qrMGJo8BQQ) | **使用者 2 群:** [1070029541](https://qm.qq.com/q/lBywbDMWhG)
-
-## 💻 支援平台
+## 支援平台
 
 ### Windows
 
@@ -78,27 +64,17 @@ PCL CE 是基於 PCL 開放原始碼二次開發的社群版本，包括了主�
 
 **✅ 完整支援**：會盡量提供支援，但請先確保使用最新版本。
 
-**⚠️ 有限支援**：這些平台通常可以執行，但無法保證所有功能正常。遇到問題時，社群會視情況協助。可能需要先升級到完整支援的平台才可以獲得進一步支援。
+**⚠️ 有限支援**：這些平台通常可以執行，但無法保證所有功能正常。遇到問題時請先升級到完整支援的平台。
 
 **❌ 不支援**：這些平台基本無法正常使用，甚至可能無法啟動。請升級系統後再執行 PCL CE。
 
 **注**：
-- 社群只為最新版本的啟動器提供支援。
+- 僅對最新版本提供支援。
 - 有些問題與系統環境有關。例如系統元件不完整時，仍需升級系統才能繼續獲得支援。
 - 建議使用較新的作業系統，以獲得更好的體驗。
 - 在不受支援的系統上仍可嘗試執行，但可能遇到更多問題。
 
-## 🔒 授權條款
+## 授權條款
 
-- `PCL.Launcher/` 和 `PCL.Launcher.Core/` 使用 [自訂授權條款](https://github.com/PCL-Community/PCL-CE/blob/dev/PCL.Launcher.Core/LICENCE)
-- `其餘所有目錄` 使用 [Apache License 2.0](https://github.com/PCL-Community/PCL-CE/blob/dev/LICENSE)
-
-## 🌟 統計資料
-![Alt](https://repobeats.axiom.co/api/embed/3e46296e6e3a134991a783480fd2f62723bb0353.svg "Repobeats analytics image")
-
-[![Star History Chart](https://api.star-history.com/svg?repos=PCL-Community/PCL-CE&type=Date)](https://www.star-history.com/#PCL-Community/PCL-CE&Date)
-
-**此頁瀏覽量**（總計 / 今日）：[![Hits](https://hits.zkitefly.eu.org/?tag=https://github.com/PCL-Community/PCL-CE)](https://hits.zkitefly.eu.org/?tag=https://github.com/PCL-Community/PCL-CE&web=true)
-## ❤️ 貢獻者
-
-[![](https://contrib.rocks/image?repo=PCL-Community/PCL-CE)](https://github.com/PCL-Community/PCL-CE/graphs/contributors)
+- `PCL.Launcher/` 和 `PCL.Launcher.Core/` 使用 [自訂授權條款](PCL.Launcher.Core/LICENCE)
+- 其餘目錄使用 [Apache License 2.0](LICENSE)

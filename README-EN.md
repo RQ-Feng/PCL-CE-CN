@@ -1,45 +1,31 @@
 [简体中文](README.md) | **English** | [繁體中文](README-ZH_TW.md)
 
 > [!IMPORTANT]
-> This repository is a **fork of [PCL Community Edition (PCL CE)](https://github.com/PCL-Community/PCL-CE)** with the mainland China region restriction removed — **available in China**.
-> It syncs automatically with upstream but excludes changes related to the region restriction, and publishes releases on GitHub only.
+> This repository is an unofficial fork of [PCL Community Edition (PCL CE)](https://github.com/PCL-Community/PCL-CE) with the mainland China download and installation restriction removed.
+> It follows upstream releases and is published only on this repository's GitHub Releases.
 
 <div align="center">
 
 <img src="PCL.Launcher/Assets/Images/icon.svg" alt="Logo" width="80" height="80">
 
-# PCL Community Edition (Fork · Available in China)
+# PCL CE CN
 
-[![Stars](https://img.shields.io/github/stars/PCL-Community/PCL-CE?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiI+PHBhdGggZD0iTTggLjI1YS43NS43NSAwIDAgMSAuNjczLjQxOGwxLjg4MiAzLjgxNSA0LjIxLjYxMmEuNzUuNzUgMCAwIDEgLjQxNiAxLjI3OWwtMy4wNDYgMi45Ny43MTkgNC4xOTJhLjc1MS43NTEgMCAwIDEtMS4wODguNzkxTDggMTIuMzQ3bC0zLjc2NiAxLjk4YS43NS43NSAwIDAgMS0xLjA4OC0uNzlsLjcyLTQuMTk0TC44MTggNi4zNzRhLjc1Ljc1IDAgMCAxIC40MTYtMS4yOGw0LjIxLS42MTFMNy4zMjcuNjY4QS43NS43NSAwIDAgMSA4IC4yNVoiIGZpbGw9IiNlYWM1NGYiLz48L3N2Zz4=&logoSize=auto&label=stars&labelColor=444444&color=eac54f)](https://github.com/PCL-Community/PCL-CE/)
 ![GitHub Release](https://img.shields.io/github/v/release/RQ-Feng/PCL-CE?label=release&logo=github&style=for-the-badge)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/RQ-Feng/PCL-CE/build-test.yml?style=for-the-badge)
 
-[![Issues](https://img.shields.io/github/issues/PCL-Community/PCL-CE?style=for-the-badge&label=issues&labelColor=444444&color=1F883D&logo=github)](https://github.com/PCL-Community/PCL-CE/issues)
-[![Pull requests](https://img.shields.io/github/issues-pr/PCL-Community/PCL-CE?style=for-the-badge&label=pull%20requests&labelColor=444444&color=1F883D&logo=github)](https://github.com/PCL-Community/PCL-CE/pulls)
-![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/PCL-Community/PCL-CE/total?style=for-the-badge)
-[![Bilibili](https://img.shields.io/badge/Threads-bilibili-00A4DB?style=for-the-badge&labelColor=444444&logo=bilibili)](https://space.bilibili.com/3546847192811755/dynamic) <br />
-
-<a href="https://trendshift.io/repositories/21800?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-21800" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/21800/daily?language=C%23" alt="PCL-Community%2FPCL-CE | Trendshift" width="250" height="55"/></a>
-<a href="https://trendshift.io/repositories/21800" target="_blank"><img src="https://trendshift.io/api/badge/repositories/21800" alt="PCL-Community%2FPCL-CE | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-[Download (fork, available in China)](https://github.com/RQ-Feng/PCL-CE/releases/latest) |
+[Download](https://github.com/RQ-Feng/PCL-CE/releases/latest) |
 [Upstream PCL CE](https://github.com/PCL-Community/PCL-CE) |
-[Upstream repo](https://github.com/Meloong-Git/PCL)
-
-[Submit issues](https://github.com/PCL-Community/PCL-CE/issues/new/choose) |
-[Contribution Guidelines](https://github.com/PCL-Community/PCL-CE/wiki/开发指南)
+[Upstream PCL](https://github.com/Meloong-Git/PCL)
 
 </div>
 
-PCL CE is a community edition developed as a secondary project based on PCL’s open-source code. It includes features and improvements that have not yet been implemented in the main branch.
+This is an unofficial fork of PCL CE. The main change is the removal of the mainland China download and installation restriction; other features follow upstream.
 
-The version numbers of the community edition do not strictly correspond to those of the main branch, so please do not report community edition issues to the official repository.
+- Automatically syncs upstream `dev`, excluding changes related to the region restriction
+- Uses the same version numbers as upstream
+- Releases are published only on this repository's GitHub Releases
 
-Everyone is welcome to try it out!
-
-**Developing group:** [599620549](https://qm.qq.com/q/PNQA4Md8wc) | **User group 1:** [1028074835](https://qm.qq.com/q/qrMGJo8BQQ) | **User group 2:** [1070029541](https://qm.qq.com/q/lBywbDMWhG)
-
-## 💻 Supported Platforms
+## Supported Platforms
 
 ### Windows
 
@@ -78,27 +64,17 @@ Everyone is welcome to try it out!
 
 **✅ Fully supported**: We will provide as much support as possible. Please make sure you are using the latest version.
 
-**⚠️ Limited support**: These platforms usually work, but we cannot guarantee that every feature will work correctly. The community will help when possible. You may have to upgrade to a fully supported platform before getting further support.
+**⚠️ Limited support**: These platforms usually work, but we cannot guarantee that every feature will work correctly. Please upgrade to a fully supported platform before reporting an issue.
 
 **❌ Not supported**: These platforms generally cannot run PCL CE, and may not even start. Please upgrade your system before using PCL CE.
 
 **Note**:
-- The community only supports the latest version of the launcher.
+- Only the latest version is supported.
 - Some issues depend on the system environment. For example, if system components are incomplete, you may still need to upgrade your system to get further support.
 - We recommend a newer OS for a better experience.
 - You can still try running PCL CE on unsupported systems, but you may run into more problems.
 
-## 🔒 License
+## License
 
-- `PCL.Launcher/` and `PCL.Launcher.Core/` use [Custom License](https://github.com/PCL-Community/PCL-CE/blob/dev/PCL.Launcher.Core/LICENCE)
-- `All other directories` use [Apache License 2.0](https://github.com/PCL-Community/PCL-CE/blob/dev/LICENSE)
-
-## 🌟 Statistic
-![Alt](https://repobeats.axiom.co/api/embed/3e46296e6e3a134991a783480fd2f62723bb0353.svg "Repobeats analytics image")
-
-[![Star History Chart](https://api.star-history.com/svg?repos=PCL-Community/PCL-CE&type=Date)](https://www.star-history.com/#PCL-Community/PCL-CE&Date)
-
-**Views** (Total / Today): [![Hits](https://hits.zkitefly.eu.org/?tag=https://github.com/PCL-Community/PCL-CE)](https://hits.zkitefly.eu.org/?tag=https://github.com/PCL-Community/PCL-CE&web=true)
-## ❤️ Contributors
-
-[![](https://contrib.rocks/image?repo=PCL-Community/PCL-CE)](https://github.com/PCL-Community/PCL-CE/graphs/contributors)
+- `PCL.Launcher/` and `PCL.Launcher.Core/` use [Custom License](PCL.Launcher.Core/LICENCE)
+- All other directories use [Apache License 2.0](LICENSE)
