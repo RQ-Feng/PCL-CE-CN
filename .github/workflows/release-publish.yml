@@ -2,26 +2,175 @@ name: Release publish
 
 permissions:
   contents: write
-  actions: write
 
 on:
+  push:
+    branches: [ dev ]
+  schedule:
+    - cron: '30 */6 * * *'
   workflow_dispatch:
     inputs:
       configuration:
-        description: 'Build configuration (Beta is published as prerelease)'
-        required: true
-        default: Beta
-        type: choice
-        options:
-          - Release
-          - Beta
-      version:
-        description: 'Version to release (e.g., 2.14.2)'
-        required: true
+        description: 'Build configuration (Release or Beta); leave empty to detect from upstream'
+        required: false
+        default: ''
         type: string
+      version:
+        description: 'Version to release (e.g., 2.15.1); leave empty to detect latest upstream release'
+        required: false
+        default: ''
+        type: string
+      force:
+        description: 'Rebuild even if the release tag already exists'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.target.outputs.should_release }}
+      version: ${{ steps.target.outputs.version }}
+      configuration: ${{ steps.target.outputs.configuration }}
+      tag: ${{ steps.target.outputs.tag }}
+      name: ${{ steps.target.outputs.name }}
+      prerelease: ${{ steps.target.outputs.prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Determine release target
+        id: target
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_CONFIGURATION: ${{ inputs.configuration }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "User-Agent: pcl-ce-fork-release" \
+            "https://api.github.com/repos/PCL-Community/PCL-CE/releases?per_page=30" \
+            -o upstream-releases.json
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          releases = json.loads(Path("upstream-releases.json").read_text(encoding="utf-8"))
+          releases = [release for release in releases if not release.get("draft")]
+          releases.sort(
+              key=lambda release: release.get("published_at") or release.get("created_at") or "",
+              reverse=True,
+          )
+
+          input_version = os.environ.get("INPUT_VERSION", "").strip()
+          input_configuration = os.environ.get("INPUT_CONFIGURATION", "").strip()
+          force = os.environ.get("INPUT_FORCE", "false").strip().lower() == "true"
+
+          upstream_release = None
+          if input_version:
+              target_tag = input_version if input_version.startswith("v") else f"v{input_version}"
+              for release in releases:
+                  if release.get("tag_name") in {target_tag, input_version}:
+                      upstream_release = release
+                      break
+              tag = upstream_release.get("tag_name") if upstream_release else target_tag
+          elif releases:
+              upstream_release = releases[0]
+              tag = upstream_release.get("tag_name") or ""
+          else:
+              tag = ""
+
+          if not tag:
+              print("未找到可用的上游 Release")
+              payload = {
+                  "should_release": "false",
+                  "version": "",
+                  "configuration": input_configuration or "Release",
+                  "tag": "",
+                  "name": "",
+                  "prerelease": "false",
+              }
+              Path("release-meta.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  for key, value in payload.items():
+                      output.write(f"{key}={value}\n")
+              raise SystemExit(0)
+
+          version = tag[1:] if tag.startswith("v") else tag
+          upstream_prerelease = bool(upstream_release.get("prerelease")) if upstream_release else False
+          configuration = input_configuration or ("Beta" if upstream_prerelease else "Release")
+          prerelease = configuration == "Beta"
+          name = (
+              (upstream_release or {}).get("name")
+              or (f"Release {version}" if configuration == "Release" else f"v{version}")
+          )
+
+          notice = (
+              "> [!IMPORTANT]\n"
+              "> **本 Release 为 PCL CE 的 Fork 修改版：已移除中国大陆地区限制，中国地区可用。**\n"
+              "> **This release is a fork build of PCL CE with the mainland China region restriction removed — available in China.**\n"
+              "> 附件仅保留 Windows（exe）核心文件，并自动同步上游对应版本。\n"
+          )
+          upstream_body = (upstream_release or {}).get("body") or ""
+          if upstream_body.strip():
+              body = notice + "\n---\n\n" + upstream_body
+          else:
+              body = (
+                  notice
+                  + "\n---\n\n"
+                  + f"上游仓库暂无对应版本（{tag}）的 Release 描述，请参考 "
+                  + "[上游发布页](https://github.com/PCL-Community/PCL-CE/releases)。\n"
+              )
+          Path("release-body.md").write_text(body, encoding="utf-8")
+
+          payload = {
+              "should_release": "true",
+              "version": version,
+              "configuration": configuration,
+              "tag": tag,
+              "name": name,
+              "prerelease": "true" if prerelease else "false",
+              "force": "true" if force else "false",
+          }
+          Path("release-meta.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              for key, value in payload.items():
+                  output.write(f"{key}={value}\n")
+          PY
+
+          if [ "$(python3 -c "import json; print(json.load(open('release-meta.json'))['should_release'])")" = "true" ]; then
+            TAG=$(python3 -c "import json; print(json.load(open('release-meta.json'))['tag'])")
+            if [ "$INPUT_FORCE" != "true" ] && gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release $TAG 已存在，跳过发布。"
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Upload release metadata
+        if: steps.target.outputs.should_release == 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-meta
+          path: |
+            release-body.md
+            release-meta.json
+          if-no-files-found: error
+
   build:
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -34,128 +183,46 @@ jobs:
             runner: windows-latest
             rid: win-arm64
             platform: ARM64
-          - target: linux_x64
-            runner: ubuntu-latest
-            rid: linux-x64
-            platform: x64
-          - target: linux_ARM64
-            runner: ubuntu-24.04-arm
-            rid: linux-arm64
-            platform: ARM64
-          - target: macos_ARM64
-            runner: macos-latest
-            rid: osx-arm64
-            platform: ARM64
-          - target: macos_x64
-            runner: macos-latest
-            rid: osx-x64
-            platform: x64
 
     uses: ./.github/workflows/reusable-build.yml
     with:
-      configuration: ${{ inputs.configuration }}
+      configuration: ${{ needs.prepare.outputs.configuration }}
       target: ${{ matrix.target }}
       rid: ${{ matrix.rid }}
       platform: ${{ matrix.platform }}
       runner: ${{ matrix.runner }}
-      version: ${{ inputs.version }}
+      version: ${{ needs.prepare.outputs.version }}
       include_secrets: true
-      include_apple_signing: true
     secrets: inherit
 
-  changelog:
+  publish:
+    needs: [ prepare, build ]
+    if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout all
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Install git-cliff
-        uses: taiki-e/install-action@e407f7bafb71fd004bc5c2da3032e5470cbb6ef0 # v2.87.24
-        with:
-          tool: git-cliff
-
-      - name: Create local release tag
-        run: git tag -f "v${{ inputs.version }}"
-
-      - name: Generate changelog
-        run: git-cliff --latest -o CHANGELOG.md
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Create or update release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          draft: true
-          tag_name: v${{ inputs.version }}
-          name: Release ${{ inputs.version }}
-          body_path: CHANGELOG.md
-          prerelease: ${{ inputs.configuration == 'Beta' }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  publish_assets:
-    needs: [ build, changelog ]
     permissions:
-      actions: read
       contents: write
-      id-token: write
-    runs-on: ubuntu-latest
     steps:
-      - name: Download Build Artifacts
+      - name: Download release metadata
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          pattern: PCL2_CE_${{ inputs.configuration }}_*
+          name: release-meta
+          path: ./meta
+
+      - name: Download Windows build artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: PCL2_CE_${{ needs.prepare.outputs.configuration }}_windows_*
           path: ./release
           merge-multiple: true
 
-      - name: Sign release archives
-        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
-        with:
-          inputs: |
-            release/*.zip
-            release/*.dmg
-            release/*.AppImage
-            release/*.deb
-            release/*.rpm
-          verify: true
-          verify-cert-identity: https://github.com/${{ github.repository }}/.github/workflows/release-publish.yml@refs/heads/dev
-          verify-oidc-issuer: https://token.actions.githubusercontent.com
-
-      - name: Upload archives and signatures to Release
+      - name: Upload Release
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
-          draft: true
-          tag_name: v${{ inputs.version }}
-          files: release/*
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          name: ${{ needs.prepare.outputs.name }}
+          body_path: ./meta/release-body.md
+          prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+          target_commitish: ${{ github.sha }}
+          files: release/*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  publish_draft:
-    needs: [ publish_assets ]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Publish Draft
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          tag_name: v${{ inputs.version }}
-
-      - name: Trigger MirrorChyanUploading
-        run: |
-          MRC_CHANNEL="stable"
-          if [ "${{ inputs.configuration }}" = "Beta" ]; then
-            MRC_CHANNEL="beta"
-          fi
-
-          for arch in x64 arm64; do
-            gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_uploading.yml -f channel=$MRC_CHANNEL -f arch=$arch
-          done
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Trigger MirrorChyanReleaseNote
-        run: |
-          gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_release_note.yml
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
