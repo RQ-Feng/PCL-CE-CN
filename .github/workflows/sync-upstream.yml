@@ -46,7 +46,10 @@ jobs:
             exit 0
           fi
 
-          if ! git merge --no-edit --no-ff upstream/dev; then
+          SYNC_COMMITS="$(git log --reverse --format='- %h %s' HEAD..upstream/dev)"
+          SYNC_MESSAGE="$(printf 'sync: 同步上游提交\n\n本次同步的上游提交：\n%s' "$SYNC_COMMITS")"
+
+          if ! git merge --no-edit --no-ff --message "$SYNC_MESSAGE" upstream/dev; then
             echo "检测到合并冲突，保留上游改动并在合并后移除区域限制功能。"
             mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
             for file in "${conflicts[@]}"; do
@@ -88,7 +91,9 @@ jobs:
 
           git add -A
           if ! git diff --cached --quiet; then
-            git commit -m "sync: 同步上游并移除区域限制相关更改"
+            git commit \
+              -m "sync: 移除区域限制相关更改" \
+              -m "$(printf '本次同步的上游提交：\n%s' "$SYNC_COMMITS")"
           fi
 
           # 编译校验，避免推入无法构建的同步结果
