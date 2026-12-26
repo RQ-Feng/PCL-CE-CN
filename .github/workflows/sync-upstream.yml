@@ -16,12 +16,22 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
+      - name: Ensure SYNC_TOKEN is configured
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: |
+          # GITHUB_TOKEN 无权修改 .github/workflows 下的文件，推送上游合并结果必须使用带 Workflows 写权限的 PAT
+          if [ -z "$SYNC_TOKEN" ]; then
+            echo "::error::缺少仓库 Secret SYNC_TOKEN。请添加具有 Contents: Read and write 与 Workflows: Read and write 权限的 Fine-grained PAT（或带 repo+workflow scope 的 Classic PAT）。"
+            exit 1
+          fi
+
       - name: Checkout fork dev
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: dev
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.SYNC_TOKEN }}
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
@@ -49,6 +59,15 @@ jobs:
           SYNC_COMMITS="$(git log --reverse --format='- %h %s' HEAD..upstream/dev)"
           SYNC_MESSAGE="$(printf 'sync: 同步上游提交\n\n本次同步的上游提交：\n%s' "$SYNC_COMMITS")"
 
+          # 记录上游本次修改了哪些本 Fork 保留的文件，合并后用于提醒人工确认
+          MERGE_BASE="$(git merge-base HEAD upstream/dev)"
+          mapfile -t upstream_changed_fork_files < <(git diff --name-only "$MERGE_BASE" upstream/dev -- \
+            .github/workflows/sync-upstream.yml \
+            .github/workflows/release-publish.yml \
+            .github/scripts/strip-region-restriction.py \
+            README.md README-EN.md README-ZH_TW.md)
+
+          conflicts=()
           if ! git merge --no-edit --no-ff --message "$SYNC_MESSAGE" upstream/dev; then
             echo "检测到合并冲突，保留上游改动并在合并后移除区域限制功能。"
             mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
@@ -60,9 +79,12 @@ jobs:
                 .github/scripts/strip-region-restriction.py|\
                 README.md|README-EN.md|README-ZH_TW.md)
                   # 本 Fork 自己的说明与工作流优先保留
+                  echo "::warning::合并冲突：$file 已保留本 Fork 版本，上游的修改被丢弃"
                   git checkout --ours -- "$file" 2>/dev/null || true
                   git add -- "$file" 2>/dev/null || true
                   ;;
+                .github/workflows/mirrorchyan_release_note.yml|\
+                .github/workflows/mirrorchyan_uploading.yml|\
                 PCL.Core/App/Region/*|\
                 PCL.Core/Platform/IRegionSignalProvider.cs|\
                 PCL.Platform/Windows/WindowsRegionSignalProvider.cs|\
@@ -86,6 +108,21 @@ jobs:
               git commit --no-edit
             fi
           fi
+
+          # 上游改动了本 Fork 保留的文件且未冲突（自动合并）时给出提示
+          for file in "${upstream_changed_fork_files[@]}"; do
+            [ -z "$file" ] && continue
+            in_conflict=false
+            for c in "${conflicts[@]}"; do
+              if [ "$c" = "$file" ]; then
+                in_conflict=true
+                break
+              fi
+            done
+            if [ "$in_conflict" = false ]; then
+              echo "::warning::上游修改了本 Fork 保留的文件 $file，已自动合并，请确认是否需要调整 Fork 版本"
+            fi
+          done
 
           python3 .github/scripts/strip-region-restriction.py
 

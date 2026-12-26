@@ -168,8 +168,8 @@ jobs:
             if [ "$INPUT_FORCE" != "true" ] && gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               ASSETS=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' || true)
               required_assets=(
-                "PCL2_CE_${CONFIG}_x64.exe"
-                "PCL2_CE_${CONFIG}_ARM64.exe"
+                "PCL2_CE_${CONFIG}_windows_x64.zip"
+                "PCL2_CE_${CONFIG}_windows_ARM64.zip"
                 "PCL2_CE_${CONFIG}_linux_x64.AppImage"
                 "PCL2_CE_${CONFIG}_linux_ARM64.AppImage"
                 "PCL2_CE_${CONFIG}_macos_ARM64.dmg"
@@ -204,75 +204,18 @@ jobs:
   build:
     needs: prepare
     if: needs.prepare.outputs.should_release == 'true'
-    permissions:
-      contents: read
-    runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - asset_arch: x64
+          - target: windows_x64
+            runner: windows-latest
             rid: win-x64
             platform: x64
-          - asset_arch: ARM64
+          - target: windows_ARM64
+            runner: windows-latest
             rid: win-arm64
             platform: ARM64
-    env:
-      ASSET_NAME: PCL2_CE_${{ needs.prepare.outputs.configuration }}_${{ matrix.asset_arch }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: dev
-          fetch-depth: 0
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          dotnet-version: 11.0.x
-
-      - name: Publish single-file exe
-        shell: pwsh
-        env:
-          PCL_WRITE_SECRET: '1'
-          PCL_MS_CLIENT_ID: ${{ secrets.CLIENT_ID }}
-          PCL_CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
-          PCL_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
-          PCL_NAID_CLIENT_ID: ${{ secrets.NAID_CLIENT_ID }}
-          PCL_NAID_CLIENT_SECRET: ${{ secrets.NAID_CLIENT_SECRET }}
-          PCL_LINK_SERVER_ROOT: ${{ secrets.LINK_SERVER_ROOTS }}
-          PCL_LOBBY_DEFAULT_SECRET: ${{ secrets.LOBBY_DEFAULT_SECRET }}
-          PCL_GITHUB_SHA: ${{ github.sha }}
-        run: |
-          dotnet publish "PCL.Launcher/PCL.Launcher.csproj" `
-            -c "${{ needs.prepare.outputs.configuration }}" `
-            -r "${{ matrix.rid }}" `
-            -p:Platform="${{ matrix.platform }}" `
-            -p:PublishSingleFile=true `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:DebugType=none `
-            --no-self-contained `
-            -o dist `
-            --nologo
-          if (-not (Test-Path "dist/PCL.Launcher.exe")) { throw "Publish did not produce PCL.Launcher.exe" }
-          Move-Item -Force "dist/PCL.Launcher.exe" "$env:ASSET_NAME.exe"
-          Remove-Item -Recurse -Force dist
-          Get-ChildItem "$env:ASSET_NAME.exe" | Select-Object Name, Length
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: PCL2_CE_${{ needs.prepare.outputs.configuration }}_${{ matrix.asset_arch }}
-          path: PCL2_CE_${{ needs.prepare.outputs.configuration }}_${{ matrix.asset_arch }}.exe
-          if-no-files-found: error
-
-  build-other:
-    needs: prepare
-    if: needs.prepare.outputs.should_release == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
           - target: linux_x64
             runner: ubuntu-latest
             rid: linux-x64
@@ -303,7 +246,7 @@ jobs:
     secrets: inherit
 
   publish:
-    needs: [ prepare, build, build-other ]
+    needs: [ prepare, build ]
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -324,11 +267,21 @@ jobs:
           path: ./release
           merge-multiple: true
 
+      - name: Generate checksums
+        working-directory: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat {linux,osx,win}-{arm64,x64}.sha256 > SHA256SUMS.launcher
+          rm -- {linux,osx,win}-{arm64,x64}.sha256
+          sha256sum *.zip *.dmg *.AppImage *.deb *.rpm > SHA256SUMS
+
       - name: Sign release files
         uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
         with:
           inputs: |
-            release/*.exe
+            release/SHA256SUMS
+            release/SHA256SUMS.launcher
             release/*.zip
             release/*.dmg
             release/*.AppImage
