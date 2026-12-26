@@ -280,7 +280,7 @@ public sealed class StartupEffects(
             ShowSpecialVersionHint();
             await ShowEnvironmentWarningAsync();
             await ShowEulaDialogAsync();
-            await ShowTelemetryDialogAsync();
+            // 本 Fork 不启用遥测（无 Sentry DSN），不弹出遥测数据收集同意弹窗
             HardwareInfo.GetHardwareInfo();
         }
         catch (Exception ex)
