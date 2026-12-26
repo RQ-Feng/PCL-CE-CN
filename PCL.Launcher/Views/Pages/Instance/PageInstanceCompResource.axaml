@@ -89,7 +89,14 @@
                                                 CornerRadius="13.5"
                                                 Background="{DynamicResource ColorBrush3}"
                                                 IsHitTestVisible="False"
-                                                ZIndex="0" />
+                                                ZIndex="0">
+                                            <Border.Transitions>
+                                                <Transitions>
+                                                    <BrushTransition Property="Background"
+                                                                     Duration="0:0:0.3" />
+                                                </Transitions>
+                                            </Border.Transitions>
+                                        </Border>
                                         <StackPanel x:Name="PanFilter"
                                                     Orientation="Horizontal"
                                                     VerticalAlignment="Center"
@@ -163,10 +170,10 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <StackPanel x:Name="PanList"
-                                            Grid.Row="1"
-                                            Margin="20,10,18,22"
-                                            VerticalAlignment="Top" />
+                                <ItemsControl x:Name="PanList"
+                                              Grid.Row="1"
+                                              Margin="20,10,18,22"
+                                              VerticalAlignment="Top" />
                             </Grid>
                         </ui:MyCard>
                     </StackPanel>

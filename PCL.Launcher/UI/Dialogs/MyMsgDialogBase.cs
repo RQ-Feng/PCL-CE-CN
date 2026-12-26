@@ -76,7 +76,7 @@ public abstract class MyMsgDialogBase : UserControl
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             ScrollBarMargin = new Thickness(-2d, 0d, -BodyScrollBarOverlap, 0d),
             Margin = new Thickness(0d, 0d, 0d, 17d),
-            Padding = new Thickness(7d, 0d, 15d - BodyScrollBarOverlap, 0d),
+            Padding = new Thickness(7d, 0d, 6d, 0d),
             DeltaMult = 0.7d
         };
 
@@ -209,6 +209,9 @@ public abstract class MyMsgDialogBase : UserControl
 
         if (!_CanAnimateDialog())
         {
+            Opacity = 0d;
+            _translate.Y = ExitOffsetY;
+            _rotate.Angle = ExitAngle;
             completed?.Invoke();
             return;
         }
@@ -236,7 +239,7 @@ public abstract class MyMsgDialogBase : UserControl
 
     private bool _CanAnimateDialog()
     {
-        return AnimationService.Speed > 0d
+        return AnimationService.IsEnabled
             && IsLoaded
             && TopLevel.GetTopLevel(this) is not null
             && !AnimationService.IsSuspended;
