@@ -242,7 +242,8 @@ jobs:
       runner: ${{ matrix.runner }}
       version: ${{ needs.prepare.outputs.version }}
       include_secrets: true
-      include_apple_signing: true
+      # 本仓库未配置 Apple Developer ID 证书，启用签名会要求 secrets 导致 macOS 构建失败
+      include_apple_signing: false
     secrets: inherit
 
   publish:
